@@ -2,7 +2,8 @@
 name = "wabdd"
 version = "0.3.0"
 description = "WhatsApp Backup Google Drive Downloader Decryptor"
-authors = [{ name = "Giacomo Ferretti", email = "giacomo.ferretti.00@gmail.com" }]
+authors = [{ name = "Giacomo Ferretti" }, { name = "Naveen Karasu" }]
+maintainers = [{ name = "Naveen Karasu" }]
 requires-python = ">=3.9, <4"
 readme = "README.md"
 license = "Apache-2.0"

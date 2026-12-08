@@ -427,7 +427,7 @@ function viewDownload() {
   const title = (running ? (listing ? "Getting the file list of " : "Downloading ") : "Download paused · ") + (it ? it.phone : "");
   const queue = j.backups.length > 1 ? `<div class="stack-sm"><div class="label">Queue</div><ol class="queue">${j.backups.map((b, i) => {
     const st = i < j.current || b.state === "done" || b.state === "downloaded" ? "Downloaded" : i === j.current ? (running ? "Downloading · " + Math.floor(b.total_bytes ? (100 * b.done_bytes) / b.total_bytes : 0) + "%" : "Paused") : "Waiting";
-    return `<li class="${i === j.current ? "now" : ""}"><span><b>${esc(b.phone)}</b> <span class="tiny">· ${b.total_bytes ? bytes(b.total_bytes) : "…"}</span></span><span class="tiny"><b>${st}</b></span></li>`;
+    return `<li class="${i === j.current ? "now" : ""}"><span><b>${esc(b.phone)}</b> <span class="tiny">· ${bytes(b.total_bytes || ((S.backups.find((x) => x.id === b.id) || {}).size_bytes))}</span></span><span class="tiny"><b>${st}</b></span></li>`;
   }).join("")}</ol></div>` : "";
 
   const inflight = running && j.in_flight.length ? `<div class="inflight stack-sm divider"><div class="label">In progress</div>
