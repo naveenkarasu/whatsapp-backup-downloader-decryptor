@@ -229,3 +229,19 @@ def test_mixed_standard_and_e2e_with_all(monkeypatch, tmp_path, key_file):
     assert result.exit_code == 1 and "standard backup (.crypt14)" in result.output
     result = run("decrypt", "--key-file", str(key_file), "dump", str(out / "111_20260101"))
     assert result.exit_code == 0, result.output
+
+
+def test_verify_after_exclude_reports_no_missing_files(monkeypatch, tmp_path, key_file):
+    files, _ = e2e_backup(KEY)
+    result, out = download(
+        monkeypatch,
+        tmp_path,
+        Server({"111": ("key", files)}),
+        "--exclude",
+        "Media/WhatsApp Video/*",
+        "--decryption-key-file",
+        str(key_file),
+    )
+    assert result.exit_code == 0, result.output
+    result = run("verify", str(out / "111_20260101"))
+    assert result.exit_code == 0, result.output

@@ -148,6 +148,7 @@ class DownloadResult:
     bytes_downloaded: int = 0
     cancelled: bool = False
     fatal_error: Optional[str] = None
+    fatal_kind: Optional[str] = None  # "auth" (sign-in expired) or "disk" (disk full)
 
     @property
     def ok(self) -> bool:
@@ -160,6 +161,10 @@ class _PermanentError(Exception):
 
 class _FatalError(Exception):
     """Stop the whole download (expired tokens, disk full)."""
+
+    def __init__(self, message: str, kind: Optional[str] = None):
+        super().__init__(message)
+        self.kind = kind
 
 
 class Downloader:
@@ -241,7 +246,7 @@ class Downloader:
             return received
         except OSError as e:
             if e.errno == errno.ENOSPC:
-                raise _FatalError("the disk is full") from e
+                raise _FatalError("the disk is full", kind="disk") from e
             raise
         finally:
             if part.exists():
@@ -279,7 +284,7 @@ class Downloader:
             except _PermanentError as e:
                 return FAILED, str(e), 0
             except AuthError as e:
-                raise _FatalError(str(e)) from e
+                raise _FatalError(str(e), kind="auth") from e
             except _FatalError:
                 raise
             except (requests.RequestException, OSError) as e:
@@ -297,6 +302,7 @@ class Downloader:
             with self._lock:
                 if self._result.fatal_error is None and str(e) != "cancelled":
                     self._result.fatal_error = str(e)
+                    self._result.fatal_kind = e.kind
             self.cancel_event.set()
             status, error, received = CANCELLED, None, 0
         except Exception as e:  # Never let one file kill a worker silently

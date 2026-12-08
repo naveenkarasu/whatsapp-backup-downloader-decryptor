@@ -160,7 +160,6 @@ def download_backup(
         raw_files: list = []
         files = list_remote_files(client, backup, raw_files if save_files_list else None)
 
-    write_manifest(output_dir, backup, files)
     if save_files_list:
         with open(output_dir / FILES_LIST_FILE, "w") as f:
             json.dump(raw_files, f, separators=(",", ":"))
@@ -197,6 +196,8 @@ def download_backup(
         retries=retries,
         events=RichDownloadEvents(overall, per_file),
     )
+    # Record only the files chosen for download, so `wabdd verify` doesn't report excluded ones as missing
+    write_manifest(output_dir, backup, [f for f in files if not downloader.is_excluded(f)])
     with Live(Group(overall, per_file), console=console, refresh_per_second=8):
         result = downloader.run(files)
     if not console.is_terminal:

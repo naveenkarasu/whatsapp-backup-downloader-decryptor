@@ -17,7 +17,7 @@ import sys
 import click
 
 from . import __version__
-from .commands import decrypt, download, logout, token, verify
+from .commands import decrypt, download, logout, token, ui, verify
 from .commands import list as list_command
 
 
@@ -43,6 +43,7 @@ cli.add_command(download.download)
 cli.add_command(verify.verify)
 cli.add_command(decrypt.decrypt)
 cli.add_command(logout.logout)
+cli.add_command(ui.ui)
 
 if __name__ == "__main__":
     cli()
